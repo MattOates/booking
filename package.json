@@ -1,0 +1,43 @@
+{
+  "name": "booking-system",
+  "version": "1.0.0",
+  "description": "A minimal, serverless booking system built with Google Apps Script and Google Sheets",
+  "main": "Code.js",
+  "scripts": {
+    "deploy": "clasp push && clasp deploy",
+    "push": "clasp push",
+    "pull": "clasp pull",
+    "logs": "clasp logs",
+    "open": "clasp open"
+  },
+  "keywords": [
+    "google-apps-script",
+    "booking-system",
+    "reservations",
+    "google-sheets",
+    "serverless",
+    "restaurant",
+    "cafe",
+    "scheduling"
+  ],
+  "author": "Your Name <your.email@example.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/booking.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/booking/issues"
+  },
+  "homepage": "https://github.com/yourusername/booking#readme",
+  "devDependencies": {
+    "@google/clasp": "^2.4.2"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "clasp": {
+    "scriptId": "YOUR_SCRIPT_ID_HERE",
+    "rootDir": "."
+  }
+}

@@ -1,0 +1,78 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Validate Apps Script files
+      run: |
+        # Check if required files exist
+        test -f Code.js || { echo "Code.js not found"; exit 1; }
+        test -f Index.html || { echo "Index.html not found"; exit 1; }
+        test -f appscript.json || { echo "appscript.json not found"; exit 1; }
+        test -f styles.css || { echo "styles.css not found"; exit 1; }
+        test -d views || { echo "views directory not found"; exit 1; }
+        test -f views/Form.html || { echo "views/Form.html not found"; exit 1; }
+        test -f views/List.html || { echo "views/List.html not found"; exit 1; }
+        echo "All required files present"
+    
+    - name: Validate JSON files
+      run: |
+        # Validate appscript.json
+        jq empty appscript.json || { echo "appscript.json is invalid"; exit 1; }
+        # Validate package.json
+        jq empty package.json || { echo "package.json is invalid"; exit 1; }
+        echo "JSON files are valid"
+    
+    - name: Check JavaScript syntax
+      run: |
+        # Basic syntax check for JavaScript files
+        node -c Code.js || { echo "Code.js has syntax errors"; exit 1; }
+        echo "JavaScript syntax is valid"
+    
+    - name: Lint documentation
+      run: |
+        # Check if README has required sections
+        grep -q "## Features" README.md || { echo "README missing Features section"; exit 1; }
+        grep -q "## Quick Start" README.md || { echo "README missing Quick Start section"; exit 1; }
+        grep -q "## Configuration" README.md || { echo "README missing Configuration section"; exit 1; }
+        echo "Documentation structure is valid"
+
+  security:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Check for sensitive data
+      run: |
+        # Check for potential secrets in code
+        if grep -r "PUT_YOUR_SHEET_ID_HERE" --exclude-dir=.git .; then
+          echo "Warning: Default placeholder values found in code"
+        fi
+        
+        # Check for common secret patterns
+        if grep -rE "(password|secret|key|token)\s*[:=]\s*['\"][^'\"]+['\"]" --exclude-dir=.git --exclude="*.md" .; then
+          echo "Warning: Potential secrets found in code"
+          exit 1
+        fi
+        
+        echo "No obvious secrets detected"

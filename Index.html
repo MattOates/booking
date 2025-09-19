@@ -1,0 +1,162 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title><?= appName ?></title>
+    <style><?!= include('styles'); ?></style>
+  </head>
+  <body>
+    <header>
+      <h1><?= appName ?></h1>
+      <nav>
+        <button id="nav-list">Bookings</button>
+        <button id="nav-create">Create</button>
+      </nav>
+    </header>
+
+    <main id="view"></main>
+
+    <?!= include('views/List'); ?>
+    <?!= include('views/Form'); ?>
+
+    <footer>
+      <small>© Café Bookings</small>
+    </footer>
+
+    <script>
+      const V = {
+        list: document.getElementById('tpl-list').content,
+        form: document.getElementById('tpl-form').content
+      };
+      const mount = document.getElementById('view');
+
+      document.getElementById('nav-list').addEventListener('click', showList);
+      document.getElementById('nav-create').addEventListener('click', showCreate);
+
+      function clearMount(){ mount.innerHTML=''; }
+      function clone(t){ return document.importNode(t, true); }
+
+      function showList(){
+        clearMount();
+        const node = clone(V.list);
+        mount.appendChild(node);
+        const from = document.getElementById('filter-from');
+        const to = document.getElementById('filter-to');
+        const table = document.getElementById('filter-table');
+        const status = document.getElementById('filter-status');
+        const reload = () => {
+          google.script.run.withSuccessHandler(renderRows).listBookings({
+            from: from.value || undefined,
+            to: to.value || undefined,
+            table_id: table.value || undefined,
+            status: status.value || undefined
+          });
+        };
+        from.addEventListener('change', reload);
+        to.addEventListener('change', reload);
+        table.addEventListener('input', reload);
+        status.addEventListener('change', reload);
+        reload();
+      }
+
+      function renderRows(rows){
+        const tbody = document.querySelector('#bookings tbody');
+        tbody.innerHTML = '';
+        for (const r of rows) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${r.date}</td>
+            <td>${r.start_time}</td>
+            <td>${r.duration_minutes}</td>
+            <td>${r.table_id}</td>
+            <td>${r.party_size}</td>
+            <td>${escapeHtml(r.name)}</td>
+            <td>${r.status}</td>
+            <td>
+              <button data-id="${r.id}" class="edit">Edit</button>
+              <button data-id="${r.id}" class="cancel">Cancel</button>
+            </td>`;
+          tbody.appendChild(tr);
+        }
+        tbody.addEventListener('click', onTableClick);
+      }
+
+      function onTableClick(e){
+        const id = e.target.getAttribute('data-id');
+        if (!id) return;
+        if (e.target.classList.contains('edit')) {
+          showEdit(id);
+        } else if (e.target.classList.contains('cancel')) {
+          if (confirm('Cancel this booking?')) {
+            google.script.run.withSuccessHandler(resp => {
+              if (!resp.ok) alert(resp.error); else showList();
+            }).cancelBooking(id);
+          }
+        }
+      }
+
+      function showCreate(){
+        clearMount();
+        const node = clone(V.form);
+        mount.appendChild(node);
+        bindForm();
+      }
+
+      function showEdit(id){
+        clearMount();
+        const node = clone(V.form);
+        mount.appendChild(node);
+        bindForm(id);
+      }
+
+      function bindForm(id){
+        const el = {
+          form: document.getElementById('booking-form'),
+          title: document.getElementById('form-title'),
+          submit: document.getElementById('form-submit'),
+        };
+        if (id) {
+          el.title.textContent = 'Edit booking';
+          el.submit.textContent = 'Update';
+          google.script.run.withSuccessHandler(fill => {
+            if (!fill) { alert('Not found'); showList(); return; }
+            document.getElementById('date').value = fill.date;
+            document.getElementById('start_time').value = fill.start_time;
+            document.getElementById('duration_minutes').value = fill.duration_minutes;
+            document.getElementById('table_id').value = fill.table_id;
+            document.getElementById('party_size').value = fill.party_size;
+            document.getElementById('name').value = fill.name;
+            document.getElementById('phone').value = fill.phone || '';
+            document.getElementById('email').value = fill.email || '';
+            document.getElementById('notes').value = fill.notes || '';
+            el.form.dataset.id = fill.id;
+          }).getBooking(id);
+        }
+        el.form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const payload = Object.fromEntries(new FormData(el.form).entries());
+          payload.duration_minutes = Number(payload.duration_minutes);
+          payload.party_size = Number(payload.party_size);
+          const isEdit = !!el.form.dataset.id;
+          if (isEdit) {
+            google.script.run.withSuccessHandler(resp => {
+              if (!resp.ok) alert(resp.error); else showList();
+            }).updateBooking(el.form.dataset.id, payload);
+          } else {
+            google.script.run.withSuccessHandler(resp => {
+              if (!resp.ok) alert(resp.error); else showList();
+            }).createBooking(payload);
+          }
+        });
+      }
+
+      function escapeHtml(s){
+        return String(s||'').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+      }
+
+      // Default view on load
+      showList();
+    </script>
+  </body>
+</html>
