@@ -65,8 +65,8 @@ jobs:
     - name: Check for sensitive data
       run: |
         # Check for potential secrets in code
-        if grep -r "PUT_YOUR_SHEET_ID_HERE" --exclude-dir=.git .; then
-          echo "Warning: Default placeholder values found in code"
+        if grep -r "<<.*>>" --exclude-dir=.git .; then
+          echo "Warning: Unconfigured placeholder values found in code"
         fi
         
         # Check for common secret patterns

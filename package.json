@@ -20,16 +20,16 @@
     "cafe",
     "scheduling"
   ],
-  "author": "Your Name <your.email@example.com>",
+  "author": "<<AUTHOR_NAME>> <<<AUTHOR_EMAIL>>>",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/booking.git"
+    "url": "https://github.com/<<GITHUB_USERNAME>>/booking.git"
   },
   "bugs": {
-    "url": "https://github.com/yourusername/booking/issues"
+    "url": "https://github.com/<<GITHUB_USERNAME>>/booking/issues"
   },
-  "homepage": "https://github.com/yourusername/booking#readme",
+  "homepage": "https://github.com/<<GITHUB_USERNAME>>/booking#readme",
   "devDependencies": {
     "@google/clasp": "^2.4.2"
   },
@@ -37,7 +37,7 @@
     "node": ">=14.0.0"
   },
   "clasp": {
-    "scriptId": "YOUR_SCRIPT_ID_HERE",
+    "scriptId": "<<GOOGLE_APPS_SCRIPT_ID>>",
     "rootDir": "."
   }
 }

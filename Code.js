@@ -3,12 +3,12 @@
  * Fill these before first deploy.
  */
 const CONFIG = {
-  SHEET_ID: 'PUT_YOUR_SHEET_ID_HERE', // Spreadsheet ID (not URL). Create a sheet named 'bookings'.
+  SHEET_ID: '<<GOOGLE_SHEET_ID>>', // Spreadsheet ID (not URL). Create a sheet named 'bookings'.
   SHEET_NAME: 'bookings',
   LOG_SHEET_NAME: 'log',
   // Optional: set a Calendar ID to mirror bookings (e.g., primary or a dedicated calendar ID)
-  CALENDAR_ID: '', // e.g. 'yourname@yourdomain.com' or from Calendar settings. Leave blank to disable.
-  BACKUP_FOLDER_ID: '', // Optional: Drive folder to drop nightly CSVs. Leave blank to create alongside the spreadsheet.
+  CALENDAR_ID: '<<CALENDAR_ID>>', // e.g. 'yourname@yourdomain.com' or from Calendar settings. Leave blank to disable.
+  BACKUP_FOLDER_ID: '<<BACKUP_FOLDER_ID>>', // Optional: Drive folder to drop nightly CSVs. Leave blank to create alongside the spreadsheet.
   DEFAULT_DURATION_MIN: 90,
 };
 

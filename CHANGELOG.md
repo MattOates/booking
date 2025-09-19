@@ -30,5 +30,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Minimal maintenance overhead
 - Scalable for small to medium businesses
 
-[Unreleased]: https://github.com/yourusername/booking/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/yourusername/booking/releases/tag/v1.0.0
+[Unreleased]: https://github.com/<<GITHUB_USERNAME>>/booking/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/<<GITHUB_USERNAME>>/booking/releases/tag/v1.0.0
